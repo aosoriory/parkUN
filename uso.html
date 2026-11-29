@@ -47,7 +47,7 @@
 </main>
 <script>
 // Pantalla privada de Al. Los números los da el Worker park-estadistica solo con la clave (secreto CLAVE_USO en Cloudflare).
-const USO_URL = "";   // la misma dirección que en index.html
+const USO_URL = "https://park-estadistica.aosoriory.workers.dev/uso";   // la misma dirección que en index.html
 const K = "ubi_clave_uso";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

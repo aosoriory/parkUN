@@ -3051,7 +3051,7 @@ document.getElementById("btnTutorial").addEventListener("click", ()=>{ document.
    Una vez al día, cada móvil manda al Worker park-estadistica un número al azar suyo y si la ha abierto
    instalada (desde el icono) o en el navegador. Sin datos personales. Lo ve solo Al, en /uso.html, con su clave.
    ========================================================= */
-const USO_URL = "";   // dirección del Worker + "/uso"; vacía = no se cuenta nada
+const USO_URL = "https://park-estadistica.aosoriory.workers.dev/uso";   // Worker park-estadistica; vacía = no se cuenta nada
 function contarUso(){
   if (!USO_URL || /^(localhost|127\.)/.test(location.hostname)) return;
   try{
