@@ -598,7 +598,8 @@
   #spMarks .spm rect{ stroke:#fff; stroke-width:2.5; }
   #spMarks .spm text{ font-family:'JetBrains Mono','Inter',monospace !important; font-weight:700; fill:#fff; }
   #spMarks .spm text.n{ font-family:'Inter',sans-serif !important; font-weight:700; fill:#1F2329; stroke:#fff; stroke-width:2.2; paint-order:stroke fill; }
-  #spMarks .spm.yellow text.v{ fill:#1A1600; }
+  #spMarks .spm .yellow text{ fill:#1A1600; }
+  #spMarks .spm text.s{ font-family:'Inter',sans-serif !important; font-weight:600; opacity:.9; }
   #campusMap.spmode .pn, #campusMap.spmode .pl{ display:none; }
   #campusMap.spmode .pk{ fill:#c9cfd6 !important; stroke:#aeb6bf !important; fill-opacity:1; }
   #campusMap:not(.spmode) #spMarks{ display:none; }
@@ -2719,19 +2720,80 @@ function renderSpMarks(){
   const kind = state.screen, fem = kind !== "meeting";
   const byB = {};
   visibleSpaces(kind).forEach(sp => (byB[sp.building] || (byB[sp.building] = [])).push(sp));
-  let html = "";
+  const COL = { green:"#1E8E4A", yellow:"#F2C200", orange:"#E8700F", red:"#A50F15", gray:"#7A8494" };
+  const H = 24, GAP = 4, NAME_H = 13;
+  // Una pastilla por sala; las de un mismo edificio van juntas (en fila o en columna) con el nombre del edificio debajo.
+  const grupos = [];
   Object.entries(byB).forEach(([b, list])=>{
     const a = ANCLAS_EDIFICIO[b]; if (!a) return;
-    const abiertos = list.filter(sp => openText(sp, fem).open && typeof sp.percentage === "number");
-    const min = abiertos.length ? Math.round(Math.min(...abiertos.map(sp => sp.percentage))) : null;
-    const cls = min === null ? "gray" : classifyPct(min);
-    const txt = min === null ? (fem ? "Cerrada" : "Cerrado") : min + "%";
-    const fs = min === null ? 11 : 17, w = min === null ? 54 : (txt.length*fs*0.62 + 14), h = 24;
-    const col = { green:"#1E8E4A", yellow:"#F2C200", orange:"#E8700F", red:"#A50F15", gray:"#7A8494" }[cls] || "#7A8494";
-    const x = -a[1], y = a[0];   // el plano va girado 90° (Norte arriba)
-    html += `<g class="spm ${cls}" data-b="${esc(b)}"><rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7" fill="${col}"/>`
-      + `<text class="v" x="${x}" y="${(y+fs*0.36).toFixed(1)}" font-size="${fs}" text-anchor="middle">${txt}</text>`
-      + `<text class="n" x="${x}" y="${(y+h/2+10).toFixed(1)}" font-size="9" text-anchor="middle">${esc(shortBuilding(b))}${list.length > 1 ? " · " + list.length : ""}</text></g>`;
+    const varias = list.length > 1;
+    // Para distinguir las salas de un edificio: se quitan las palabras iniciales que tienen todas en común.
+    const nombres = list.map(sp => abbrSpaceName(shortSpaceName(sp.name, sp.building)).split(" "));
+    let comun = 0;
+    while (varias && nombres.every(w => w.length > comun + 1 && w[comun] === nombres[0][comun])) comun++;
+    const distintivo = sp => { const ws = nombres[list.indexOf(sp)]; let w = ws.slice(comun).join(" ");
+      if (comun && w.length <= 3) w = ws[comun-1] + " " + w;
+      return w.length > 14 ? w.slice(0, 13) + "…" : w; };
+    const pills = list.map(sp=>{
+      const op = openText(sp, fem).open && typeof sp.percentage === "number";
+      const v = op ? Math.round(sp.percentage) : null;
+      const cls = v === null ? "gray" : classifyPct(v);
+      const txt = v === null ? (fem ? "Cerrada" : "Cerrado") : v + "%";
+      const fs = v === null ? 11 : 17;
+      const sub = varias ? distintivo(sp) : "";
+      const w = Math.max(txt.length*fs*0.62, sub.length*8*0.6) + 14;
+      return { cls, txt, fs, sub, w, h: sub ? H + 10 : H };
+    });
+    const nombre = shortBuilding(b);
+    const nameW = nombre.length*9*0.58;
+    const rowW = pills.reduce((s,p)=>s+p.w,0) + GAP*(pills.length-1), rowH = Math.max(...pills.map(p=>p.h));
+    const colW = Math.max(...pills.map(p=>p.w)), colH = pills.reduce((s,p)=>s+p.h,0) + GAP*(pills.length-1);
+    grupos.push({ b, pills, nombre, cx:-a[1], cy:a[0],
+      lay: { fila:{ w:Math.max(rowW,nameW), h:rowH+NAME_H }, columna:{ w:Math.max(colW,nameW), h:colH+NAME_H } },
+      modo: rowW <= 1.6*colH + 40 ? "fila" : "columna" });
+  });
+  const caja = gr => { const L = gr.lay[gr.modo]; return { x0:gr.cx-L.w/2-3, x1:gr.cx+L.w/2+3, y0:gr.cy-L.h/2-3, y1:gr.cy+L.h/2+3 }; };
+  const solape = (A,B) => Math.max(0, Math.min(A.x1,B.x1)-Math.max(A.x0,B.x0)) * Math.max(0, Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0));
+  // Fila o columna: la que menos choque con los demás edificios.
+  grupos.forEach(gr=>{
+    if (gr.pills.length < 2) return;
+    let mejor = null, m = Infinity;
+    ["fila","columna"].forEach(md=>{ gr.modo = md; const c = caja(gr);
+      const s = grupos.reduce((t,o)=> o === gr ? t : t + solape(c, caja(o)), 0) + (md === "columna" ? 1 : 0);
+      if (s < m){ m = s; mejor = md; } });
+    gr.modo = mejor;
+  });
+  // Separar los edificios que aún se tapen, empujándolos poco a poco por el lado más corto.
+  for (let it = 0; it < 60; it++){
+    let movido = false;
+    for (let i = 0; i < grupos.length; i++) for (let j = i+1; j < grupos.length; j++){
+      const A = caja(grupos[i]), B = caja(grupos[j]);
+      const ox = Math.min(A.x1,B.x1)-Math.max(A.x0,B.x0), oy = Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0);
+      if (ox <= 0 || oy <= 0) continue;
+      movido = true;
+      if (ox < oy){ const d = (ox/2+0.5) * (grupos[i].cx <= grupos[j].cx ? 1 : -1); grupos[i].cx -= d; grupos[j].cx += d; }
+      else { const d = (oy/2+0.5) * (grupos[i].cy <= grupos[j].cy ? 1 : -1); grupos[i].cy -= d; grupos[j].cy += d; }
+    }
+    if (!movido) break;
+  }
+  let html = "";
+  grupos.forEach(gr=>{
+    const L = gr.lay[gr.modo], top = gr.cy - L.h/2;
+    html += `<g class="spm" data-b="${esc(gr.b)}">`;
+    const filaW = gr.pills.reduce((s,p)=>s+p.w,0) + GAP*(gr.pills.length-1);
+    let x = gr.cx - filaW/2, y = top;
+    const rowH = Math.max(...gr.pills.map(p=>p.h));
+    gr.pills.forEach(p=>{
+      let px, py;
+      if (gr.modo === "fila"){ px = x; py = top + (rowH - p.h)/2; x += p.w + GAP; }
+      else { px = gr.cx - p.w/2; py = y; y += p.h + GAP; }
+      const mx = px + p.w/2;
+      html += `<g class="${p.cls}"><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h}" rx="7" fill="${COL[p.cls]}"/>`
+        + `<text class="v" x="${mx.toFixed(1)}" y="${(py + H/2 + p.fs*0.36).toFixed(1)}" font-size="${p.fs}" text-anchor="middle">${p.txt}</text>`
+        + (p.sub ? `<text class="s" x="${mx.toFixed(1)}" y="${(py + p.h - 4).toFixed(1)}" font-size="8" text-anchor="middle">${esc(p.sub)}</text>` : "")
+        + `</g>`;
+    });
+    html += `<text class="n" x="${gr.cx.toFixed(1)}" y="${(top + L.h - 2).toFixed(1)}" font-size="9" text-anchor="middle">${esc(gr.nombre)}</text></g>`;
   });
   g.innerHTML = html;
 }
