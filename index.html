@@ -2169,8 +2169,8 @@ function applyMetric(){
 
 function applyView(){
   const map = state.view === "map" && state.city === "pamplona";   // el mapa solo es de Pamplona
-  document.getElementById("colsBox").style.display = map ? "none" : "";
-  document.getElementById("mapMetric").style.display = map ? "" : "none";   // P / ⚡ del mapa, arriba a la derecha   // en el mapa, la franja sin columnas
+  document.getElementById("colsBox").style.display = map ? "none" : "";   // en el mapa, la franja sin columnas
+  document.getElementById("mapMetric").style.display = map ? "" : "none";   // P / ⚡ del mapa, arriba a la derecha
   document.getElementById("listWrap").style.display = map ? "none" : "";
   document.getElementById("mapWrap").classList.toggle("on", map);
   document.querySelectorAll("#viewSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v === (map ? "map" : "list")));
@@ -2184,8 +2184,20 @@ let speechQueue = [];
 let speechIdx = 0;
 let speechGen = 0;
 
+// En el mapa se lee en el orden en que se recorre el campus, solo lo que enseña el mapa (plazas o recarga).
+const ORDEN_VOZ_MAPA = ["P07","P06","P05","P04","P03","P09","P02","P01","P08"];   // Museo, FCOM, Amigos, Teología, Poli, Arquitectura, Ismael, Comedores, CIMA
 function buildSpeechQueue(){
   const q = [];
+  if (state.view === "map" && state.city === "pamplona"){
+    const r = state.mapMetric === "r";
+    ORDEN_VOZ_MAPA.forEach(code=>{
+      const d = state.data[code] || {p:null,r:null};
+      const v = r ? d.r : d.p;
+      if (typeof v !== "number") return;   // en ⚡ se salta el parking que no tiene puntos de recarga
+      q.push(`${NAME_BY_CODE[code].spoken}, ${r ? "recarga " : ""}${v}`);
+    });
+    return q;
+  }
   state.fullOrder.forEach(code=>{
     if (!showParking(code)) return;
     const d = state.data[code] || {p:null,r:null};
