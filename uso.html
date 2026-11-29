@@ -59,11 +59,20 @@ async function cargar(){
   const clave = localStorage.getItem(K);
   if (!USO_URL){ pedir("Falta la dirección del contador (USO_URL)."); return; }
   if (!clave){ pedir(); return; }
-  let r;
-  try{ r = await fetch(USO_URL, { headers:{ "X-Clave": clave }, cache:"no-store" }); }
-  catch(_){ pedir("No se pudo conectar. Prueba otra vez."); return; }
+  pedir("Cargando…");
+  let r, d, txt = "";
+  try{
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    r = await fetch(USO_URL, { headers:{ "X-Clave": clave }, cache:"no-store", signal: ctl.signal });
+    clearTimeout(t);
+    txt = await r.text();
+  }catch(e){ pedir("No se pudo conectar con el contador (" + (e.name === "AbortError" ? "no contesta en 15 s" : e.message) + ")."); return; }
   if (r.status === 401){ localStorage.removeItem(K); pedir("Clave incorrecta."); return; }
-  const d = await r.json();
+  try{ d = JSON.parse(txt); }catch(_){}
+  if (!r.ok || !d || !d.ok){ pedir("El contador ha respondido con un error (" + r.status + "): " + txt.slice(0, 160)); return; }
+  try{ pintar(d); }catch(e){ pedir("Error al mostrar los datos: " + e.message); }
+}
+function pintar(d){
   const tile = (t, o) => `<div><div class="n">${o.total}</div><div class="l">${t}</div><div class="n g" style="font-size:20px">${o.instalada}</div><div class="l">instalada</div></div>`;
   const max = Math.max(1, ...d.dias.map(x => x.total));
   const dia = f => { const [y,m,dd] = f.split("-"); return `${+dd}/${+m}`; };
@@ -86,6 +95,8 @@ async function cargar(){
 }
 $("entrar").onclick = () => { const v = $("clave").value.trim(); if (v){ localStorage.setItem(K, v); cargar(); } };
 $("clave").addEventListener("keydown", e => { if (e.key === "Enter") $("entrar").click(); });
+window.addEventListener("error", e => pedir("Error en la página: " + e.message));
+window.addEventListener("unhandledrejection", e => pedir("Error: " + (e.reason && e.reason.message || e.reason)));
 cargar();
 </script>
 </body>
