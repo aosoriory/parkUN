@@ -182,7 +182,41 @@ export default {
     ctx.waitUntil(registrar(env, ts));
     if (min >= RAPIDA_DESDE && min <= RAPIDA_HASTA) ctx.waitUntil(rapida(env, Date.now()));
   },
-  async fetch() {
-    return new Response("park-estadistica: solo guarda datos; no hay nada que ver aquí.", { status: 404 });
+  // Uso de la app Ubi (29 nov 2026):
+  //  POST /uso  {id, instalada, ciudad}  → cada móvil anota, una vez al día, si la abre instalada o en el navegador.
+  //             id es un número al azar guardado en el móvil; no hay ningún dato personal.
+  //  GET  /uso  con la cabecera X-Clave igual al secreto CLAVE_USO → recuentos para la pantalla privada de Al.
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const origen = req.headers.get("Origin") || "";
+    const permitido = /^https:\/\/(ubi-un|parkun)[a-z0-9-]*\.vercel\.app$/.test(origen) || /^http:\/\/localhost(:\d+)?$/.test(origen);
+    const cors = { "Access-Control-Allow-Origin": permitido ? origen : "https://ubi-un.vercel.app", "Access-Control-Allow-Headers": "Content-Type, X-Clave", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin" };
+    const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+    if (url.pathname !== "/uso") return new Response("park-estadistica: solo guarda datos; no hay nada que ver aquí.", { status: 404 });
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (req.method === "POST") {
+      let b = {}; try { b = await req.json(); } catch (_) {}
+      const id = String(b.id || "");
+      if (!/^[a-z0-9]{8,40}$/.test(id)) return json({ ok: false }, 400);
+      const ciudad = ["pamplona", "madrid", "sansebastian"].includes(b.ciudad) ? b.ciudad : null;
+      const { fecha } = madrid(Date.now());
+      await env.DB.prepare("INSERT INTO uso (id, fecha, instalada, ciudad) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id, fecha) DO UPDATE SET instalada = MAX(instalada, excluded.instalada), ciudad = COALESCE(excluded.ciudad, ciudad)")
+        .bind(id, fecha, b.instalada ? 1 : 0, ciudad).run();
+      return json({ ok: true });
+    }
+    if (req.method === "GET") {
+      if (!env.CLAVE_USO || req.headers.get("X-Clave") !== env.CLAVE_USO) return json({ ok: false, error: "clave" }, 401);
+      const hoy = madrid(Date.now()).fecha;
+      const menos = n => madrid(Date.now() - n * 86400000).fecha;
+      const q = async (desde) => (await env.DB.prepare(
+        "SELECT COUNT(DISTINCT id) AS total, COUNT(DISTINCT CASE WHEN instalada = 1 THEN id END) AS instalada FROM uso WHERE fecha >= ?1").bind(desde).first());
+      const dias = (await env.DB.prepare(
+        "SELECT fecha, COUNT(DISTINCT id) AS total, COUNT(DISTINCT CASE WHEN instalada = 1 THEN id END) AS instalada FROM uso WHERE fecha >= ?1 GROUP BY fecha ORDER BY fecha").bind(menos(29)).all()).results;
+      const ciudades = (await env.DB.prepare(
+        "SELECT COALESCE(ciudad, '?') AS ciudad, COUNT(DISTINCT id) AS total FROM uso WHERE fecha >= ?1 GROUP BY ciudad ORDER BY total DESC").bind(menos(29)).all()).results;
+      const siempre = await env.DB.prepare("SELECT COUNT(DISTINCT id) AS total, COUNT(DISTINCT CASE WHEN instalada = 1 THEN id END) AS instalada, MIN(fecha) AS desde FROM uso").first();
+      return json({ ok: true, hoy, dia: await q(hoy), semana: await q(menos(6)), mes: await q(menos(29)), siempre, dias, ciudades });
+    }
+    return json({ ok: false }, 405);
   },
 };

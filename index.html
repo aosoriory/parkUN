@@ -2931,7 +2931,7 @@ document.getElementById("ovLleno").addEventListener("click", (e)=>{ if (e.target
    ========================================================= */
 const NEW_HOST = "ubi-un.vercel.app";
 const OLD_HOST = "parkun.vercel.app";
-const MUDANZA_KEYS = ["aparcamientos_unav_prefs_v1", "ubi_tutorial_visto_v1"];
+const MUDANZA_KEYS = ["aparcamientos_unav_prefs_v1", "ubi_tutorial_visto_v1", "ubi_uso_id"];
 (function importarAjustes(){
   const m = location.hash.match(/^#importar=([A-Za-z0-9_-]+)$/);
   if (!m) return;
@@ -3047,6 +3047,27 @@ document.getElementById("tutSkip").addEventListener("click", tutCerrar);
 document.getElementById("btnTutorial").addEventListener("click", ()=>{ document.getElementById("ovInfo").classList.remove("open"); tutAbrir(); });
 
 /* =========================================================
+   CUÁNTOS LA USAN (anónimo)
+   Una vez al día, cada móvil manda al Worker park-estadistica un número al azar suyo y si la ha abierto
+   instalada (desde el icono) o en el navegador. Sin datos personales. Lo ve solo Al, en /uso.html, con su clave.
+   ========================================================= */
+const USO_URL = "";   // dirección del Worker + "/uso"; vacía = no se cuenta nada
+function contarUso(){
+  if (!USO_URL || /^(localhost|127\.)/.test(location.hostname)) return;
+  try{
+    const hoy = new Date().toLocaleDateString("sv-SE", { timeZone:"Europe/Madrid" });
+    const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const marca = hoy + (instalada ? "i" : "n");
+    if (localStorage.getItem("ubi_uso_dia") === marca) return;
+    let id = localStorage.getItem("ubi_uso_id");
+    if (!id){ id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(""); localStorage.setItem("ubi_uso_id", id); }
+    fetch(USO_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, keepalive:true,
+      body: JSON.stringify({ id, instalada, ciudad: state.city }) })
+      .then(r => { if (r.ok) localStorage.setItem("ubi_uso_dia", marca); }).catch(()=>{});
+  }catch(_){}
+}
+
+/* =========================================================
    ARRANQUE
    ========================================================= */
 (async function start(){
@@ -3074,6 +3095,7 @@ document.getElementById("btnTutorial").addEventListener("click", ()=>{ document.
   if (tutNuevo) tutAbrir();   // primera visita (la ubicación se pide al cerrar el tutorial)
   else ciudadAutomatica(false);
   avisoMudanza();
+  contarUso();
 })();
 
 /* Mantiene la pantalla encendida mientras la app está abierta (Screen Wake Lock).

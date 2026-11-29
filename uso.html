@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ubi · uso</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{ --bg:#EEF1F5; --card:#fff; --text:#1F2329; --muted:#6B7480; --red:#A50F15; --green:#1E8E4A; --line:#DDE2E8; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:'Inter',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+  header{ background:var(--red); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 18px 14px; font-weight:800; font-size:22px; display:flex; align-items:center; gap:10px; }
+  header small{ font-weight:600; opacity:.8; font-size:14px; }
+  main{ padding:16px; max-width:640px; margin:0 auto; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  h2{ font-size:15px; margin:0 0 10px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .n{ font-size:30px; font-weight:800; line-height:1.1; }
+  .n.g{ color:var(--green); }
+  .l{ font-size:13px; color:var(--muted); }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  td{ padding:4px 0; }
+  td.num{ text-align:right; font-variant-numeric:tabular-nums; width:3.5em; }
+  .bar{ height:10px; border-radius:5px; background:#C9D3DC; position:relative; overflow:hidden; }
+  .bar i{ position:absolute; left:0; top:0; bottom:0; background:var(--green); }
+  .bar b{ position:absolute; left:0; top:0; bottom:0; background:#8FA3B5; }
+  input{ font-size:18px; padding:12px; border-radius:12px; border:1px solid var(--line); width:100%; }
+  button{ font-size:16px; font-weight:700; padding:12px 16px; border-radius:12px; border:0; background:#1F2329; color:#fff; margin-top:10px; }
+  button.sec{ background:#fff; color:var(--text); border:1px solid var(--line); }
+  .err{ color:var(--red); font-weight:600; margin-top:8px; }
+  .nota{ font-size:13px; color:var(--muted); line-height:1.5; }
+  .ley{ display:flex; gap:14px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .ley span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--c); }
+</style>
+</head>
+<body>
+<header>Ubi <small>· cuántos la usan</small></header>
+<main>
+  <div class="card" id="pideClave" style="display:none">
+    <h2>Clave</h2>
+    <input id="clave" type="password" autocomplete="current-password" placeholder="La clave que pusiste en Cloudflare">
+    <button id="entrar">Entrar</button>
+    <div class="err" id="err"></div>
+  </div>
+  <div id="datos" style="display:none"></div>
+</main>
+<script>
+// Pantalla privada de Al. Los números los da el Worker park-estadistica solo con la clave (secreto CLAVE_USO en Cloudflare).
+const USO_URL = "";   // la misma dirección que en index.html
+const K = "ubi_clave_uso";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CIUDAD = { pamplona:"Pamplona", madrid:"Madrid", sansebastian:"San Sebastián", "?":"Sin ciudad" };
+
+function pedir(msg){ $("datos").style.display = "none"; $("pideClave").style.display = ""; $("err").textContent = msg || ""; $("clave").focus(); }
+
+async function cargar(){
+  const clave = localStorage.getItem(K);
+  if (!USO_URL){ pedir("Falta la dirección del contador (USO_URL)."); return; }
+  if (!clave){ pedir(); return; }
+  let r;
+  try{ r = await fetch(USO_URL, { headers:{ "X-Clave": clave }, cache:"no-store" }); }
+  catch(_){ pedir("No se pudo conectar. Prueba otra vez."); return; }
+  if (r.status === 401){ localStorage.removeItem(K); pedir("Clave incorrecta."); return; }
+  const d = await r.json();
+  const tile = (t, o) => `<div><div class="n">${o.total}</div><div class="l">${t}</div><div class="n g" style="font-size:20px">${o.instalada}</div><div class="l">instalada</div></div>`;
+  const max = Math.max(1, ...d.dias.map(x => x.total));
+  const dia = f => { const [y,m,dd] = f.split("-"); return `${+dd}/${+m}`; };
+  $("datos").innerHTML = `
+    <div class="card"><h2>Personas distintas</h2>
+      <div class="grid">${tile("hoy", d.dia)}${tile("7 días", d.semana)}${tile("30 días", d.mes)}</div>
+      <p class="nota">Desde ${d.siempre.desde ? dia(d.siempre.desde) : "—"}: <b>${d.siempre.total}</b> en total, <b>${d.siempre.instalada}</b> la han abierto instalada alguna vez.</p>
+    </div>
+    <div class="card"><h2>Por día (30 días)</h2>
+      <div class="ley"><span style="--c:#1E8E4A">instalada</span><span style="--c:#8FA3B5">navegador</span></div>
+      <table>${d.dias.slice().reverse().map(x => `<tr><td style="width:3.5em">${dia(x.fecha)}</td><td><div class="bar"><b style="width:${(x.total/max*100).toFixed(1)}%"></b><i style="width:${(x.instalada/max*100).toFixed(1)}%"></i></div></td><td class="num">${x.total}</td></tr>`).join("") || `<tr><td class="nota">Aún no hay datos.</td></tr>`}</table>
+    </div>
+    <div class="card"><h2>Por ciudad (30 días)</h2>
+      <table>${d.ciudades.map(x => `<tr><td>${esc(CIUDAD[x.ciudad] || x.ciudad)}</td><td class="num">${x.total}</td></tr>`).join("") || `<tr><td class="nota">Aún no hay datos.</td></tr>`}</table>
+    </div>
+    <p class="nota">Cada móvil cuenta una vez al día, con un número al azar guardado en él; sin datos personales. «Instalada» = abierta desde el icono de la pantalla de inicio. Quien la tiene instalada pero no la abre no cuenta. Si alguien borra los datos del navegador, cuenta como persona nueva.</p>
+    <button class="sec" id="salir">Olvidar la clave en este móvil</button>`;
+  $("pideClave").style.display = "none"; $("datos").style.display = "";
+  $("salir").onclick = () => { localStorage.removeItem(K); pedir(); };
+}
+$("entrar").onclick = () => { const v = $("clave").value.trim(); if (v){ localStorage.setItem(K, v); cargar(); } };
+$("clave").addEventListener("keydown", e => { if (e.key === "Enter") $("entrar").click(); });
+cargar();
+</script>
+</body>
+</html>
