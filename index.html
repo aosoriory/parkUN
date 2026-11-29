@@ -465,6 +465,8 @@
   .colheader.twocols .timer{ font-size:16px; min-width:0; margin-left:auto; }
   .colheader.twocols .ctrls .spacer{ display:none; }
   .colheader .timer{ white-space:nowrap; flex-shrink:0; }
+  .colheader .timer{ min-width:0; margin-left:4px; }
+  .colheader.twocols .timer{ margin-left:auto; }
   #mapMetric button{ width:44px; }
   .pk.red{ fill:#A50F15; stroke:#6B0A0E; } .pn.red{ fill:#A50F15; }
   /* ---- Salas, cafeterías y meeting: una tarjeta por edificio, barra de ocupación continua ---- */
@@ -649,14 +651,15 @@
 <div class="screen" id="scrParking">
   <div id="statusBanner" style="display:none; padding:10px 18px; font-size:12.5px; color:var(--red); background:var(--red-dim); border-bottom:1px solid var(--line);"></div>
 
-  <!-- Una sola franja: voz, lista/mapa y contador; a la derecha, la cabecera de columnas (P / ⚡) en la lista -->
+  <!-- Una sola franja: voz, lista/mapa, gráfica y contador; a la derecha, la cabecera de columnas (P / ⚡) en la lista o el selector P / ⚡ en el mapa -->
   <div class="colheader" id="colheader">
     <div class="ctrls">
       <button class="icon-btn" id="btnTalk" aria-label="Voz"></button>
       <div class="mseg" id="viewSeg" role="group" aria-label="Lista o mapa"><button data-v="list" aria-label="Ver la lista"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button><button data-v="map" aria-label="Ver el mapa"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>
       <button class="icon-btn" id="btnLleno" aria-label="Cuándo se llena cada parking"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg></button>
-      <div class="spacer"></div>
       <div class="timer" id="timer">0:00</div>
+      <div class="spacer"></div>
+      <div class="mseg" id="mapMetric"><button data-m="p" aria-label="Plazas de parking"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg></button><button data-m="r" aria-label="Puntos de recarga"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></button></div>
     </div>
     <div class="cols" id="colsBox"></div>
   </div>
@@ -832,7 +835,6 @@
     <div id="mapFoot">
       <span id="mapCaption">Esquema aproximado · Este arriba</span>
       <button class="mbtn" id="btnZoomReset" aria-label="Quitar el zoom" style="display:none">⤢</button>
-      <div class="mseg" id="mapMetric"><button data-m="p" aria-label="Plazas de parking"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg></button><button data-m="r" aria-label="Puntos de recarga"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></button></div>
       <button class="mbtn" id="btnFlip" aria-label="Girar el mapa" style="display:none"><svg class="svgi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     </div>
   </div>
@@ -2167,7 +2169,8 @@ function applyMetric(){
 
 function applyView(){
   const map = state.view === "map" && state.city === "pamplona";   // el mapa solo es de Pamplona
-  document.getElementById("colsBox").style.display = map ? "none" : "";   // en el mapa, la franja sin columnas
+  document.getElementById("colsBox").style.display = map ? "none" : "";
+  document.getElementById("mapMetric").style.display = map ? "" : "none";   // P / ⚡ del mapa, arriba a la derecha   // en el mapa, la franja sin columnas
   document.getElementById("listWrap").style.display = map ? "none" : "";
   document.getElementById("mapWrap").classList.toggle("on", map);
   document.querySelectorAll("#viewSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v === (map ? "map" : "list")));
