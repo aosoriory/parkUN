@@ -953,14 +953,14 @@
         <h3>Arriba</h3>
         • El botón de la ciudad (<b>PNA</b>, <b>MAD</b> o <b>SS</b>) elige Pamplona, Madrid o San Sebastián: solo se ve lo de esa ciudad, y solo salen las pestañas que existen allí. Con <b>Automática</b> (y permiso de ubicación), al abrir la app se elige sola la del campus más cercano; si eliges una a mano, deja de cambiar sola.<br>
         • Las pestañas son <b>Parkings</b>, <b>Salas</b>, <b>Cafeterías</b>, <b>Meeting</b> y <b>Misas</b>. La app vuelve a abrir en la última que usaste.<br>
-        • El botón de las rayas abre los <b>Ajustes</b>.
+        • El botón de los ajustes (dos barras con círculos) abre los <b>Ajustes</b>.
 
         <h3>Parkings</h3>
         • Las plazas libres salen de la página de <a href="https://www.unav.edu/web/gestion-de-espacios/aparcamientos" target="_blank" rel="noopener">Gestión de Espacios</a> de la Universidad.<br>
         • El número es el de plazas libres: <b style="color:#A50F15">rojo</b> 0 · <b style="color:#C85A08">naranja</b> 1 a 4 · <b style="color:#9A7400">amarillo</b> 5 a 9 · <b style="color:#1E8E4A">verde</b> 10 o más.<br>
         • Se actualizan solos (un parpadeo breve avisa de que han llegado datos nuevos). Toca la pantalla para actualizar en ese momento; el reloj de arriba cuenta el tiempo desde la última actualización.<br>
         • Con los botones de arriba cambias entre lista y mapa, y el altavoz lee en voz alta las plazas libres tras cada actualización.<br>
-        • El mapa (Norte arriba) muestra la zona de los parkings; puedes ver plazas de parking o puntos de recarga y ampliarlo con dos dedos (ampliado, ocupa más alto).<br>
+        • El mapa (Norte arriba) muestra la zona de los parkings; con el botón <b>P / ⚡</b> de arriba a la derecha ves plazas de parking o puntos de recarga, y puedes ampliarlo con dos dedos (ampliado, ocupa más alto). En el mapa, la voz los lee en el orden en que se recorre el campus (en ⚡, solo los que tienen recarga).<br>
         • El botón de la gráfica muestra <b>cuándo se llena</b> cada parking un día laborable normal: a qué hora suele llenarse, cuándo vuelve a haber sitio y cuántas plazas suele haber a esta hora. Sale de la estadística de plazas de las últimas semanas.
 
         <h3>Salas, cafeterías y meeting points</h3>
@@ -3008,10 +3008,10 @@ function tutInstalar(){
 }
 const TUT = [
   { art:"hola", t:"Bienvenido a Ubi", h:()=>`<p><b>Ubi</b> es «dónde» en latín: dónde aparcar, estudiar, tomar algo o ir a misa en la Universidad de Navarra.</p><p>Arriba eliges la ciudad (<b>PNA</b>, <b>MAD</b> o <b>SS</b>), o deja que se elija sola por tu ubicación, y en las pestañas, qué buscas. La app recuerda tu última pestaña y tus ajustes.</p><p>Página no oficial, con datos públicos de la Universidad.</p>` },
-  { art:"P", t:"Parkings", h:()=>`<p>Cada parking con sus plazas libres, en letra grande para leerlo de un vistazo:</p><p>${tag("#A50F15","0")} lleno · ${tag("#E8700F","1–4")} casi lleno · ${tag("#F2C200","5–9")} pocas · ${tag("#1E8E4A","10+")} hay sitio</p><ul><li>Se actualiza solo; <b>toca la pantalla</b> para actualizar ya.</li><li>Arriba cambias entre <b>lista</b> y <b>mapa</b>, y el <b>altavoz</b> te lee las plazas en voz alta.</li><li>El botón de la <b>gráfica</b> te dice a qué hora suele llenarse cada parking.</li></ul>` },
-  { art:"S", t:"Salas, cafeterías y meeting points", h:()=>`<p>Por edificios, con si está abierto, cuánta gente hay y una barra de ocupación.</p><ul><li><b>Toca un espacio</b> para ver su ficha: plano de puestos, servicios y ocupación de la semana.</li><li>En Pamplona, <b>Favoritas</b> muestra solo tus edificios y <b>Todas</b>, todos.</li></ul>` },
+  { art:"P", t:"Parkings", h:()=>`<p>Cada parking con sus plazas libres, en letra grande para leerlo de un vistazo:</p><p>${tag("#A50F15","0")} lleno · ${tag("#E8700F","1–4")} casi lleno · ${tag("#F2C200","5–9")} pocas · ${tag("#1E8E4A","10+")} hay sitio</p><ul><li>Se actualiza solo; el contador dice cuánto hace de la última lectura. <b>Toca la pantalla</b> para actualizar ya.</li><li>Arriba cambias entre <b>lista</b> y <b>mapa</b>. En el mapa, el botón <b>P / ⚡</b> de la derecha cambia entre plazas y puntos de recarga.</li><li>El <b>altavoz</b> te lee las plazas en voz alta; en el mapa, en el orden en que se recorre el campus.</li><li>El botón de la <b>gráfica</b> te dice a qué hora suele llenarse cada parking.</li></ul>` },
+  { art:"S", t:"Salas, cafeterías y meeting points", h:()=>`<p>Por edificios, con si está abierto, cuánta gente hay y una barra de ocupación.</p><ul><li><b>Toca un espacio</b> para ver su ficha: plano de puestos, servicios y ocupación de la semana.</li><li>En Pamplona puedes verlos también en el <b>mapa</b>, con la ocupación de cada sala sobre su edificio; toca uno para ir a él en la lista.</li><li><b>Favoritas</b> muestra solo tus edificios y <b>Todas</b>, todos.</li></ul>` },
   { art:"M", t:"Misas", h:()=>`<p>Las misas del día por hora, de la Capellanía y de la Clínica (CUN).</p><ul><li><b>Toca la fecha</b> para ver otro día en el calendario.</li><li>En festivos, Navidad, Semana Santa y verano, un aviso amarillo te dice si el horario puede cambiar.</li></ul>` },
-  { art:"A", t:"Ajustes", h:()=>`<p>Con el botón de las rayas, arriba:</p><ul><li><b>Parkings:</b> cuáles ver, en qué orden y cada cuánto se actualizan.</li><li><b>Edificios:</b> tus favoritos de Pamplona, que deciden qué sale en «Favoritas».</li></ul><p>Este tutorial se puede volver a ver desde el botón de <b>información</b>.</p>` },
+  { art:"A", t:"Ajustes", h:()=>`<p>Con el botón de los <b>ajustes</b>, arriba (el de las dos barras con círculos):</p><ul><li><b>Parkings:</b> cuáles ver, en qué orden y cada cuánto se actualizan.</li><li><b>Edificios:</b> tus favoritos de Pamplona, que deciden qué sale en «Favoritas».</li></ul><p>Este tutorial se puede volver a ver desde el botón de <b>información</b>.</p>` },
   { art:"I", t:"Instala la app", h:tutInstalar },
 ];
 function tutBotonInstalar(){
