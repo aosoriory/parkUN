@@ -628,7 +628,7 @@
 
 <!-- ===== Cabecera fija: nombre de la app y botones ===== -->
 <div id="appHead">
-  <svg class="applogo" viewBox="0 0 180 180" aria-hidden="true"><ellipse cx="90" cy="90" rx="54" ry="76" fill="none" stroke="#fff" stroke-width="12"/><path d="M90 130s-28-24-28-47a28 28 0 0 1 56 0c0 23-28 47-28 47z" fill="#fff"/><circle cx="90" cy="83" r="11" fill="#A50F15"/></svg>
+  <svg class="applogo" id="appLogo" viewBox="0 0 180 180" aria-hidden="true"><ellipse cx="90" cy="90" rx="54" ry="76" fill="none" stroke="#fff" stroke-width="12"/><path d="M90 130s-28-24-28-47a28 28 0 0 1 56 0c0 23-28 47-28 47z" fill="#fff"/><circle cx="90" cy="83" r="11" fill="#A50F15"/></svg>
   <div class="appname">Ubi</div>
   <div class="spacer"></div>
   <button class="hbtn" id="btnRefresh" aria-label="Actualizar los datos"><svg class="svgi" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
@@ -3124,6 +3124,15 @@ requestWakeLock();
 document.addEventListener("visibilitychange", requestWakeLock);
 // Al volver a la app o recuperar la red, refresca si no hay datos recientes
 // (tras estar en segundo plano la conexión suele tardar en despertar).
+// Tres toques seguidos en el logo: a la pantalla privada de uso (cuántos la usan). Solo es un atajo; sigue pidiendo la clave.
+(()=>{
+  let n = 0, t = null;
+  document.getElementById("appLogo").addEventListener("click", e=>{
+    e.stopPropagation();
+    n++; clearTimeout(t); t = setTimeout(()=>{ n = 0; }, 700);
+    if (n >= 3){ n = 0; location.href = "/uso.html"; }
+  });
+})();
 // Botón de actualizar (junto a la información): vuelve a leer los datos de la pestaña que se ve.
 document.getElementById("btnRefresh").addEventListener("click", async ()=>{
   const b = document.getElementById("btnRefresh");
