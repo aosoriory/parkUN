@@ -517,7 +517,7 @@
     font-family:'Manrope',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:8px; }
   .bhead .dsel .car{ color:var(--navy); margin-left:auto; font-size:14px; }
   .bhead .dsel .dtxt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bhead .dsel .dtxt.fiesta{ color:#C62828; }   /* día de fiesta: la fecha en rojo (el motivo va en el aviso amarillo) */
+  .bhead .dsel .dtxt.fiesta{ color:#C62828; }   /* domingo o fiesta: la fecha en rojo (el motivo de la fiesta va en el aviso amarillo) */
   @media (max-width:400px){ .bhead .dsel{ padding:0 10px; gap:6px; } }
   .monthpick{ background:#fff; border:1px solid #DDE2E9; border-radius:16px; padding:10px 12px 12px; }
   .monthpick .mhead span{ color:var(--navy); font-family:'Manrope',sans-serif; font-weight:800; }
@@ -1884,7 +1884,7 @@ function renderMisas(){
       <div class="mgrid">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
     </div>`;
   }
-  const head = `<div class="misatop"><div class="bhead"><button class="dsel" id="misasDay" aria-label="Elegir día"><svg class="svgi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="dtxt${fiesta ? " fiesta" : ""}">${nombreDia} ${day.getDate()}${mesCorto}</span> <span class="car">${misasDayPicker ? "▴" : "▾"}</span></button>${seg}</div>`
+  const head = `<div class="misatop"><div class="bhead"><button class="dsel" id="misasDay" aria-label="Elegir día"><svg class="svgi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="dtxt${fiesta || realDow === 0 ? " fiesta" : ""}">${nombreDia} ${day.getDate()}${mesCorto}</span> <span class="car">${misasDayPicker ? "▴" : "▾"}</span></button>${seg}</div>`
     + picker
     + (cierre ? `<div class="misawarn">${cierre.oficial ? "" : "<b>Información no actualizada.</b> "}${off === 0 ? "Hoy" : "Ese día"} la Universidad ${cierre.oficial ? "está" : "probablemente está"} cerrada (${esc(cierre.motivo)}): ${
         CUN_URL[state.city] ? "solo se muestran las misas de la Clínica (CUN)." : "no se muestran misas."}${cierre.nota ? " " + esc(cierre.nota) : ""}</div>` : "")
