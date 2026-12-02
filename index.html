@@ -1850,7 +1850,7 @@ function renderMisas(){
   const seg = !usesFavs() ? "" : `<div class="tseg spMode" role="group" aria-label="Favoritas o todas">${
     [["fav","Favoritas"],["all","Todas"]].map(([m,t])=>`<button data-m="${m}" class="${state.spaceMode === m ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const largo = DIAS_LARGOS[realDow][0].toUpperCase() + DIAS_LARGOS[realDow].slice(1);
-  const nombreDia = off === 0 ? "Hoy" : off === 1 ? "Mañana" : off > 6 ? largo.slice(0,3) : largo;   // lejos: «Vie 25 dic»
+  const nombreDia = off <= 1 ? (off === 0 ? "Hoy, " : "Mañana, ") + DIAS_LARGOS[realDow].slice(0,3) + "." : off > 6 ? largo.slice(0,3) : largo;   // «Hoy, mié. 2»; lejos: «Vie 25 dic»
   const mesCorto = off > 6 ? " " + MESES_LARGOS[day.getMonth()].slice(0,3) + (day.getFullYear() !== now.getFullYear() ? " " + day.getFullYear() : "") : "";
   // Calendario del mes: se pueden elegir hoy y los 6 días siguientes; si cruzan de mes, ‹ › cambian de mes
   let picker = "";
