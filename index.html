@@ -516,6 +516,9 @@
   .bhead .dsel{ height:46px; padding:0 14px; border-radius:12px; background:#fff; border:1px solid #D9DEE6; color:var(--navy);
     font-family:'Manrope',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:8px; }
   .bhead .dsel .car{ color:var(--navy); margin-left:auto; font-size:14px; }
+  .bhead .dsel .dtxt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bhead .dsel .dtxt.fiesta{ color:#C62828; }   /* día de fiesta: la fecha en rojo (el motivo va en el aviso amarillo) */
+  @media (max-width:400px){ .bhead .dsel{ padding:0 10px; gap:6px; } }
   .monthpick{ background:#fff; border:1px solid #DDE2E9; border-radius:16px; padding:10px 12px 12px; }
   .monthpick .mhead span{ color:var(--navy); font-family:'Manrope',sans-serif; font-weight:800; }
   .monthpick .mnav{ background:#fff; border:1px solid #D9DEE6; color:var(--navy); }
@@ -1850,8 +1853,8 @@ function renderMisas(){
   const seg = !usesFavs() ? "" : `<div class="tseg spMode" role="group" aria-label="Favoritas o todas">${
     [["fav","Favoritas"],["all","Todas"]].map(([m,t])=>`<button data-m="${m}" class="${state.spaceMode === m ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const largo = DIAS_LARGOS[realDow][0].toUpperCase() + DIAS_LARGOS[realDow].slice(1);
-  const nombreDia = off <= 1 ? (off === 0 ? "Hoy, " : "Mañana, ") + DIAS_LARGOS[realDow].slice(0,3) + "." : off > 6 ? largo.slice(0,3) : largo;   // «Hoy, mié. 2»; lejos: «Vie 25 dic»
-  const mesCorto = off > 6 ? " " + MESES_LARGOS[day.getMonth()].slice(0,3) + (day.getFullYear() !== now.getFullYear() ? " " + day.getFullYear() : "") : "";
+  const nombreDia = off <= 1 ? (off === 0 ? "Hoy, " : "Mañana, ") + DIAS_LARGOS[realDow].slice(0,3) + "." : largo.slice(0,3) + ".";   // «Hoy, mié. 2», «Mañana, jue. 3», «Dom. 6 dic» (corto: con el mes y Favoritas/Todas al lado no cabe el nombre entero)
+  const mesCorto = off > 1 ? " " + MESES_LARGOS[day.getMonth()].slice(0,3) + (day.getFullYear() !== now.getFullYear() ? " " + day.getFullYear() : "") : "";
   // Calendario del mes: se pueden elegir hoy y los 6 días siguientes; si cruzan de mes, ‹ › cambian de mes
   let picker = "";
   if (misasDayPicker){
@@ -1881,7 +1884,7 @@ function renderMisas(){
       <div class="mgrid">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
     </div>`;
   }
-  const head = `<div class="misatop"><div class="bhead"><button class="dsel" id="misasDay" aria-label="Elegir día"><svg class="svgi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>${nombreDia} ${day.getDate()}${mesCorto}${fiesta ? " · fiesta" : ""} <span class="car">${misasDayPicker ? "▴" : "▾"}</span></button>${seg}</div>`
+  const head = `<div class="misatop"><div class="bhead"><button class="dsel" id="misasDay" aria-label="Elegir día"><svg class="svgi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="dtxt${fiesta ? " fiesta" : ""}">${nombreDia} ${day.getDate()}${mesCorto}</span> <span class="car">${misasDayPicker ? "▴" : "▾"}</span></button>${seg}</div>`
     + picker
     + (cierre ? `<div class="misawarn">${cierre.oficial ? "" : "<b>Información no actualizada.</b> "}${off === 0 ? "Hoy" : "Ese día"} la Universidad ${cierre.oficial ? "está" : "probablemente está"} cerrada (${esc(cierre.motivo)}): ${
         CUN_URL[state.city] ? "solo se muestran las misas de la Clínica (CUN)." : "no se muestran misas."}${cierre.nota ? " " + esc(cierre.nota) : ""}</div>` : "")
