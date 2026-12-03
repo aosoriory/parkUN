@@ -2152,7 +2152,7 @@ function renderMap(){
     const txt = typeof v === "number" ? String(v) : "—";
     pn.textContent = txt;
     // Cuantas menos cifras, más grande.
-    const fs = txt === "—" ? 38 : (txt.length <= 1 ? 66 : txt.length === 2 ? 44 : 32);
+    const fs = txt === "—" ? 38 : (txt.length <= 1 ? 76 : txt.length === 2 ? 44 : 32);   // un dígito, bien grande (se lee desde el coche)
     const cy = parseFloat(pn.dataset.cy);
     pn.setAttribute("font-size", fs);
     pn.setAttribute("stroke-width", (fs*0.16).toFixed(1));
