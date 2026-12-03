@@ -825,25 +825,25 @@
 <path id="alavf" d="M150.7,14.9 L140.8,35.3 L132.4,55.4 L123.1,75.5 L115.2,95.6 L105.8,115.8 L99.4,136.2 L93.5,156.2 L87.8,175.8 L78.1,195.5 L68.8,215.6 L58.9,235.7 L49.5,256.1 L42.6,276.2 L33.9,296.1 L25.5,316.1 L16.7,336.2 L8.3,356.3" fill="none"/>
 <text class="lbl-f" font-size="7" fill="#7a8591" font-weight="600" letter-spacing=".4"><textPath href="#alavf" startOffset="50%" text-anchor="middle"><tspan dy="-4">Av. de Navarra</tspan></textPath></text>
 <text class="pl" id="pl-P01" x="289.8" y="512.0" font-size="6.5" font-weight="700" text-anchor="middle">Comedores</text>
-<text class="pl" id="pl-P02" x="246.0" y="328.9" font-size="6.5" font-weight="700" text-anchor="middle">Ismael</text>
-<text class="pl" id="pl-P03" x="396.9" y="25.8" font-size="6.5" font-weight="700" text-anchor="middle">Poli</text>
+<text class="pl" id="pl-P02" x="246.0" y="344.9" font-size="6.5" font-weight="700" text-anchor="middle">Ismael</text>
+<text class="pl" id="pl-P03" x="384.9" y="25.8" font-size="6.5" font-weight="700" text-anchor="middle">Poli</text>
 <text class="pl" id="pl-P04" x="316.6" y="32.6" font-size="6.5" font-weight="700" text-anchor="middle">Teología</text>
 <text class="pl" id="pl-P05" x="205.5" y="134.1" font-size="6.5" font-weight="700" text-anchor="middle">Amigos</text>
 <text class="pl" id="pl-P06" x="179.1" y="243.3" font-size="6.5" font-weight="700" text-anchor="middle">FCOM</text>
-<text class="pl" id="pl-P07" x="132.1" y="269.6" font-size="6.5" font-weight="700" text-anchor="middle">Museo</text>
+<text class="pl" id="pl-P07" x="124.1" y="277.6" font-size="6.5" font-weight="700" text-anchor="middle">Museo</text>
 <text class="pl" id="pl-P08" x="59.5" y="479.3" font-size="6.5" font-weight="700" text-anchor="middle">CIMA</text>
-<text class="pl" id="pl-P09" x="319.8" y="324.0" font-size="6.5" font-weight="700" text-anchor="middle">Arquitectura</text>
+<text class="pl" id="pl-P09" x="319.8" y="308.0" font-size="6.5" font-weight="700" text-anchor="middle">Arquitectura</text>
 </g>
 <!-- Números de plazas libres: encima de todo, también de los nombres -->
 <text class="pn" id="pn-P01" x="289.8" y="551.0" text-anchor="middle" data-cx="289.8" data-cy="535.0"></text>
-<text class="pn" id="pn-P02" x="246.0" y="367.9" text-anchor="middle" data-cx="246.0" data-cy="351.9"></text>
-<text class="pn" id="pn-P03" x="396.9" y="64.8" text-anchor="middle" data-cx="396.9" data-cy="48.8"></text>
+<text class="pn" id="pn-P02" x="246.0" y="383.9" text-anchor="middle" data-cx="246.0" data-cy="367.9"></text>
+<text class="pn" id="pn-P03" x="384.9" y="64.8" text-anchor="middle" data-cx="384.9" data-cy="48.8"></text>
 <text class="pn" id="pn-P04" x="316.6" y="71.6" text-anchor="middle" data-cx="316.6" data-cy="55.6"></text>
 <text class="pn" id="pn-P05" x="205.5" y="173.1" text-anchor="middle" data-cx="205.5" data-cy="157.1"></text>
 <text class="pn" id="pn-P06" x="186.0" y="285.0" text-anchor="middle" data-cx="186.0" data-cy="269.0"></text>
-<text class="pn" id="pn-P07" x="114.0" y="307.0" text-anchor="middle" data-cx="114.0" data-cy="291.0"></text>
+<text class="pn" id="pn-P07" x="106.0" y="315.0" text-anchor="middle" data-cx="106.0" data-cy="299.0"></text>
 <text class="pn" id="pn-P08" x="59.5" y="518.3" text-anchor="middle" data-cx="59.5" data-cy="502.3"></text>
-<text class="pn" id="pn-P09" x="319.8" y="363.0" text-anchor="middle" data-cx="319.8" data-cy="347.0"></text>
+<text class="pn" id="pn-P09" x="319.8" y="347.0" text-anchor="middle" data-cx="319.8" data-cy="331.0"></text>
 </g><g id="spMarks"></g></g></svg>
 <svg id="compass" viewBox="-19 -19 38 38"><circle r="17" fill="none" stroke="#9aa5ad" stroke-width="1.2"/>
         <g id="cmpN"><path d="M0,-12 L-5,-3 L5,-3 Z" fill="#c62828"/><path d="M0,12 L-5,3 L5,3 Z" fill="#9aa5ad"/><text x="-9" y="-6" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" font-family="Inter,sans-serif">N</text></g>
@@ -2152,7 +2152,7 @@ function renderMap(){
     const txt = typeof v === "number" ? String(v) : "—";
     pn.textContent = txt;
     // Cuantas menos cifras, más grande.
-    const fs = txt === "—" ? 38 : (txt.length <= 1 ? 76 : txt.length === 2 ? 44 : 32);   // un dígito, bien grande (se lee desde el coche)
+    const fs = txt === "—" ? 38 : (txt.length <= 1 ? 86 : txt.length === 2 ? 44 : 32);   // un dígito, bien grande (se lee desde el coche)
     const cy = parseFloat(pn.dataset.cy);
     pn.setAttribute("font-size", fs);
     pn.setAttribute("stroke-width", (fs*0.16).toFixed(1));
