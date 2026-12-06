@@ -1591,7 +1591,7 @@ function renderSpaces(){
     el.classList.remove("hasseg");
     el.innerHTML = (!anyInCity
       ? `<div class="empty">No hay ${KIND_TITLES[kind].toLowerCase()} en ${CITIES[state.city]}.</div>`
-      : `<div class="empty">Ninguno de tus edificios favoritos tiene ${KIND_TITLES[kind].toLowerCase()} en ${CITIES[state.city]}.<br><br>Toca <b>Todas</b> o elige edificios en <b>⚙️ Ajustes → Edificios</b>.</div>`);
+      : `<div class="empty">Ninguno de tus edificios favoritos tiene ${KIND_TITLES[kind].toLowerCase()} en ${CITIES[state.city]}.<br><br>Toca <b>Todas</b> o elige edificios en <b><svg class='svgi' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='display:inline-block;vertical-align:-2px'><path d='M4 7h10M18 7h2M4 17h4M12 17h8'/><circle cx='16' cy='7' r='2'/><circle cx='10' cy='17' r='2'/></svg> Ajustes → Edificios</b>.</div>`);
     return;
   }
   const fem = kind !== "meeting";   // la sala, la cafetería / el meeting point
@@ -1917,7 +1917,7 @@ function renderMisas(){
     const anyToday = ALL.some(m => m.city === state.city && m.days.includes(dow) && (!cierre || esCUN(m)));
     const cuandoTxt = off === 0 ? "Hoy" : "Ese día";
     el.innerHTML = head + `<div class="empty">${!anyToday ? cuandoTxt + " no hay misas en " + CITIES[state.city] + "."
-      : cuandoTxt + " no hay misas en tus edificios favoritos.<br><br>Toca <b>Todas</b> o elige edificios en <b>⚙️ Ajustes → Edificios</b>."}</div>` + foot;
+      : cuandoTxt + " no hay misas en tus edificios favoritos.<br><br>Toca <b>Todas</b> o elige edificios en <b><svg class='svgi' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='display:inline-block;vertical-align:-2px'><path d='M4 7h10M18 7h2M4 17h4M12 17h8'/><circle cx='16' cy='7' r='2'/><circle cx='10' cy='17' r='2'/></svg> Ajustes → Edificios</b>."}</div>` + foot;
     return;
   }
   el.innerHTML = head + `<section class="mcard">` + list.map(m=>{
@@ -2081,7 +2081,7 @@ function renderList(){
   while (codes.length && isGap(codes[codes.length-1])) codes.pop();
 
   if (!codes.length){
-    rows.innerHTML = `<div class="empty">No hay aparcamientos favoritos en ${CITIES[state.city]}.<br><b>⚙️ Ajustes → Parkings</b></div>`;
+    rows.innerHTML = `<div class="empty">No hay aparcamientos favoritos en ${CITIES[state.city]}.<br><b><svg class='svgi' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='display:inline-block;vertical-align:-2px'><path d='M4 7h10M18 7h2M4 17h4M12 17h8'/><circle cx='16' cy='7' r='2'/><circle cx='10' cy='17' r='2'/></svg> Ajustes → Parkings</b></div>`;
     return;
   }
 
