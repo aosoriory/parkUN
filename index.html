@@ -1790,6 +1790,14 @@ const CIERRES_UN = [
   // Navidad 2026-27 Pamplona («Horarios Navidad_2026-27»): todos los edificios, salvo Biblioteca central,
   // Polideportivo y Museo, cerrados del 23 dic al 6 ene (ambos inclusive).
   { desde:"2026-12-23", hasta:"2027-01-06", motivo:"Navidad", ciudades:["pamplona"] },
+  // Misas en Pamplona (aviso de la Capellanía, consultado el 16 dic 2026): suspendidas en el campus del 19 dic al 10 ene
+  // (ambos inclusive), salvo sáb. 19 a las 13:00 en Amigos (la habitual del sábado), dom. 20 a las 20:00 en Amigos y
+  // lun. 21 a las 8:00 en el Central y a las 11:00 en Amigos. Los edificios no cierran esos días (cierra:false).
+  // La última va detrás del cierre del 23 dic – 6 ene (que manda) y empieza en 2026 a propósito: con una fecha
+  // "desde" de 2027, la Navidad 2027-28 contaría ya como actualizada.
+  { desde:"2026-12-20", hasta:"2026-12-20", motivo:"Navidad", cierra:false, nota:"En el campus solo hay misa a las 20:00 en Amigos; las demás del campus están suspendidas (Capellanía). Las de la CUN van aparte.", ciudades:["pamplona"] },
+  { desde:"2026-12-21", hasta:"2026-12-21", motivo:"Navidad", cierra:false, nota:"En el campus solo hay misa a las 8:00 en el Central y a las 11:00 en Amigos; las demás del campus están suspendidas (Capellanía). Las de la CUN van aparte.", ciudades:["pamplona"] },
+  { desde:"2026-12-22", hasta:"2027-01-10", motivo:"Navidad", cierra:false, nota:"No hay misas en el campus, aunque salgan en la lista: la Capellanía las ha suspendido hasta el 10 de enero. Solo quedan las de la CUN.", ciudades:["pamplona"] },
   // Navidad 2026-27 Madrid («Horarios Madrid Navidad 2026»): Sede Alumni cerrada del 23 dic al 7 ene (ambos inclusive).
   { desde:"2026-12-23", hasta:"2027-01-07", motivo:"Navidad", ciudades:["madrid"] },
   // Navidad 2026-27 San Sebastián («Horarios Navidad_2026-27 CAMPUS SS», consultado el 11 dic 2026): Tecnun Ibaeta,
