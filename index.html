@@ -1792,12 +1792,13 @@ const CIERRES_UN = [
   { desde:"2026-12-23", hasta:"2027-01-06", motivo:"Navidad", ciudades:["pamplona"] },
   // Misas en Pamplona (aviso de la Capellanía, consultado el 16 dic 2026): suspendidas en el campus del 19 dic al 10 ene
   // (ambos inclusive), salvo sáb. 19 a las 13:00 en Amigos (la habitual del sábado), dom. 20 a las 20:00 en Amigos y
-  // lun. 21 a las 8:00 en el Central y a las 11:00 en Amigos. Los edificios no cierran esos días (cierra:false).
+  // lun. 21 a las 8:00 en el Central y a las 11:00 en Amigos. Los edificios no cierran esos días (cierra:false);
+  // soloCampus deja solo esas misas del campus (las de la CUN siempre se muestran).
   // La última va detrás del cierre del 23 dic – 6 ene (que manda) y empieza en 2026 a propósito: con una fecha
   // "desde" de 2027, la Navidad 2027-28 contaría ya como actualizada.
-  { desde:"2026-12-20", hasta:"2026-12-20", motivo:"Navidad", cierra:false, nota:"En el campus solo hay misa a las 20:00 en Amigos; las demás del campus están suspendidas (Capellanía). Las de la CUN van aparte.", ciudades:["pamplona"] },
-  { desde:"2026-12-21", hasta:"2026-12-21", motivo:"Navidad", cierra:false, nota:"En el campus solo hay misa a las 8:00 en el Central y a las 11:00 en Amigos; las demás del campus están suspendidas (Capellanía). Las de la CUN van aparte.", ciudades:["pamplona"] },
-  { desde:"2026-12-22", hasta:"2027-01-10", motivo:"Navidad", cierra:false, nota:"No hay misas en el campus, aunque salgan en la lista: la Capellanía las ha suspendido hasta el 10 de enero. Solo quedan las de la CUN.", ciudades:["pamplona"] },
+  { desde:"2026-12-20", hasta:"2026-12-20", motivo:"Navidad", cierra:false, soloCampus:["20:00 Amigos"], nota:"En el campus solo hay misa a las 20:00 en Amigos; las demás del campus están suspendidas (Capellanía).", ciudades:["pamplona"] },
+  { desde:"2026-12-21", hasta:"2026-12-21", motivo:"Navidad", cierra:false, soloCampus:["8:00 Central","11:00 Amigos"], nota:"En el campus solo hay misa a las 8:00 en el Central y a las 11:00 en Amigos; las demás del campus están suspendidas (Capellanía).", ciudades:["pamplona"] },
+  { desde:"2026-12-22", hasta:"2027-01-10", motivo:"Navidad", cierra:false, soloCampus:[], nota:"No hay misas en el campus: la Capellanía las ha suspendido hasta el 10 de enero. Solo se muestran las de la Clínica (CUN).", ciudades:["pamplona"] },
   // Navidad 2026-27 Madrid («Horarios Madrid Navidad 2026»): Sede Alumni cerrada del 23 dic al 7 ene (ambos inclusive).
   { desde:"2026-12-23", hasta:"2027-01-07", motivo:"Navidad", ciudades:["madrid"] },
   // Navidad 2026-27 San Sebastián («Horarios Navidad_2026-27 CAMPUS SS», consultado el 11 dic 2026): Tecnun Ibaeta,
@@ -1868,6 +1869,8 @@ function renderMisas(){
   const dow = fiesta ? 0 : realDow;                                     // fiesta: horario de los domingos
   const regla = cierreUN(day);
   const cierre = regla && regla.cierra !== false ? regla : null;        // Universidad cerrada: solo la CUN
+  // soloCampus: misas suspendidas en el campus salvo las de la lista («H:MM Lugar»); [] = ninguna. Las de la CUN no se tocan.
+  const vale = m => esCUN(m) || (!cierre && !(regla && Array.isArray(regla.soloCampus) && !regla.soloCampus.includes(m.t + " " + m.label)));
   const seg = !usesFavs() ? "" : `<div class="tseg spMode" role="group" aria-label="Favoritas o todas">${
     [["fav","Favoritas"],["all","Todas"]].map(([m,t])=>`<button data-m="${m}" class="${state.spaceMode === m ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const largo = DIAS_LARGOS[realDow][0].toUpperCase() + DIAS_LARGOS[realDow].slice(1);
@@ -1914,7 +1917,7 @@ function renderMisas(){
         ? "en la CUN, su horario de domingos y festivos."
         : "se muestra el horario de los domingos. En la CUN es su horario de festivos; en los demás <b>no es seguro</b>, porque la Capellanía no publica horario para festivos."}</div>` : "") + `</div>`;
   const ALL = misasAll();
-  let list = ALL.filter(m => m.city === state.city && m.days.includes(dow) && (!cierre || esCUN(m)));
+  let list = ALL.filter(m => m.city === state.city && m.days.includes(dow) && vale(m));
   if (usesFavs() && state.spaceMode === "fav" && !state.favTodosPend) list = list.filter(m => state.favBuildings.includes(m.building));
   list.sort((a,b)=> toMin(a.t) - toMin(b.t) || a.label.localeCompare(b.label, "es"));
   const hh = misasSrc.t ? new Date(misasSrc.t) : null;
@@ -1926,7 +1929,7 @@ function renderMisas(){
     cs.from === "copia" ? "copiado a mano el 25/11/2026 (no se ha podido leer su web)" : "leído de su web" + (cs.t ? ` el ${new Date(cs.t).getDate()}/${new Date(cs.t).getMonth()+1} a las ${hhmm(cs.t)}` : "")}.` : "";
   const foot = `<div class="misafoot">Horario general de la <a href="${MISAS_URL}" target="_blank" rel="noopener">Capellanía</a>, ${origen}.${cun} En festivos se usa el horario de los domingos; las vacaciones no se tienen en cuenta.</div>`;
   if (!list.length){
-    const anyToday = ALL.some(m => m.city === state.city && m.days.includes(dow) && (!cierre || esCUN(m)));
+    const anyToday = ALL.some(m => m.city === state.city && m.days.includes(dow) && vale(m));
     const cuandoTxt = off === 0 ? "Hoy" : "Ese día";
     el.innerHTML = head + `<div class="empty">${!anyToday ? cuandoTxt + " no hay misas en " + CITIES[state.city] + "."
       : cuandoTxt + " no hay misas en tus edificios favoritos.<br><br>Toca <b>Todas</b> o elige edificios en <b><svg class='svgi' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='display:inline-block;vertical-align:-2px'><path d='M4 7h10M18 7h2M4 17h4M12 17h8'/><circle cx='16' cy='7' r='2'/><circle cx='10' cy='17' r='2'/></svg> Ajustes → Edificios</b>."}</div>` + foot;
