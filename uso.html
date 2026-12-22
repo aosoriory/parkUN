@@ -32,6 +32,13 @@
   .nota{ font-size:13px; color:var(--muted); line-height:1.5; }
   .ley{ display:flex; gap:14px; font-size:13px; color:var(--muted); margin-bottom:8px; }
   .ley span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--c); }
+  .cols{ display:flex; align-items:flex-end; gap:6px; }
+  .col{ flex:1; min-width:0; text-align:center; }
+  .col .v{ font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; margin-bottom:4px; }
+  .col .bx{ height:120px; display:flex; align-items:flex-end; background:#EEF1F5; border-radius:8px; overflow:hidden; }
+  .col .bx i{ display:block; width:100%; background:var(--green); border-radius:8px 8px 0 0; min-height:2px; }
+  .col .a{ font-size:12px; color:var(--muted); margin-top:6px; }
+  .col .b{ font-size:12px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -73,22 +80,37 @@ async function cargar(){
   try{ pintar(d); }catch(e){ pedir("Error al mostrar los datos: " + e.message); }
 }
 function pintar(d){
-  const tile = (t, o) => `<div><div class="n">${o.total}</div><div class="l">${t}</div><div class="n g" style="font-size:20px">${o.instalada}</div><div class="l">instalada</div></div>`;
-  const max = Math.max(1, ...d.dias.map(x => x.total));
   const dia = f => { const [y,m,dd] = f.split("-"); return `${+dd}/${+m}`; };
+  const ymd = t => new Date(t).toISOString().slice(0,10);
+  const base = Date.UTC(+d.hoy.slice(0,4), +d.hoy.slice(5,7)-1, +d.hoy.slice(8,10));
+  const DS = ["dom","lun","mar","mié","jue","vie","sáb"];
+  // Últimos 7 días (con 0 en los días sin nadie)
+  const porDia = Object.fromEntries(d.dias.map(x => [x.fecha, x.total]));
+  const d7 = [];
+  for (let i = 6; i >= 0; i--){ const t = base - i*86400000, f = ymd(t);
+    d7.push({ v: porDia[f] || 0, a: i === 0 ? "hoy" : DS[new Date(t).getUTCDay()], b: dia(f) }); }
+  // Semanas de lunes a domingo, últimas 12 (desde la primera con datos)
+  let sem = null;
+  if (Array.isArray(d.semanas)){
+    const porSem = Object.fromEntries(d.semanas.map(x => [x.lunes, x.total]));
+    const dow = (new Date(base).getUTCDay() + 6) % 7, lunesHoy = base - dow*86400000;
+    const primera = d.siempre.desde ? Date.UTC(+d.siempre.desde.slice(0,4), +d.siempre.desde.slice(5,7)-1, +d.siempre.desde.slice(8,10)) : lunesHoy;
+    sem = [];
+    for (let i = 11; i >= 0; i--){ const t = lunesHoy - i*7*86400000;
+      if (t + 6*86400000 < primera) continue;
+      sem.push({ v: porSem[ymd(t)] || 0, a: i === 0 ? "esta" : "", b: dia(ymd(t)) }); }
+  }
+  const barras = L => { const max = Math.max(1, ...L.map(x => x.v));
+    return `<div class="cols">${L.map(x => `<div class="col"><div class="v">${x.v}</div><div class="bx"><i style="height:${(x.v/max*100).toFixed(1)}%"></i></div><div class="a">${x.a || "&nbsp;"}</div><div class="b">${x.b}</div></div>`).join("")}</div>`; };
+  const tile = (t, o) => `<div><div class="n">${o.total}</div><div class="l">${t}</div></div>`;
   $("datos").innerHTML = `
     <div class="card"><h2>Personas distintas</h2>
       <div class="grid">${tile("hoy", d.dia)}${tile("7 días", d.semana)}${tile("30 días", d.mes)}</div>
-      <p class="nota">Desde ${d.siempre.desde ? dia(d.siempre.desde) : "—"}: <b>${d.siempre.total}</b> en total, <b>${d.siempre.instalada}</b> la han abierto instalada alguna vez.</p>
+      <p class="nota">Desde ${d.siempre.desde ? dia(d.siempre.desde) : "—"}: <b>${d.siempre.total}</b> en total.</p>
     </div>
-    <div class="card"><h2>Por día (30 días)</h2>
-      <div class="ley"><span style="--c:#1E8E4A">instalada</span><span style="--c:#8FA3B5">navegador</span></div>
-      <table>${d.dias.slice().reverse().map(x => `<tr><td style="width:3.5em">${dia(x.fecha)}</td><td><div class="bar"><b style="width:${(x.total/max*100).toFixed(1)}%"></b><i style="width:${(x.instalada/max*100).toFixed(1)}%"></i></div></td><td class="num">${x.total}</td></tr>`).join("") || `<tr><td class="nota">Aún no hay datos.</td></tr>`}</table>
-    </div>
-    <div class="card"><h2>Por ciudad (30 días)</h2>
-      <table>${d.ciudades.map(x => `<tr><td>${esc(CIUDAD[x.ciudad] || x.ciudad)}</td><td class="num">${x.total}</td></tr>`).join("") || `<tr><td class="nota">Aún no hay datos.</td></tr>`}</table>
-    </div>
-    <p class="nota">Cada móvil cuenta una vez al día, con un número al azar guardado en él; sin datos personales. «Instalada» = abierta desde el icono de la pantalla de inicio. Quien la tiene instalada pero no la abre no cuenta. Si alguien borra los datos del navegador, cuenta como persona nueva.</p>
+    <div class="card"><h2>Por día (últimos 7 días)</h2>${barras(d7)}</div>
+    <div class="card"><h2>Por semana (de lunes a domingo)</h2>${sem ? barras(sem) : `<p class="nota">Falta publicar el contador nuevo para ver las semanas.</p>`}</div>
+    <p class="nota">Cada móvil cuenta una sola vez por día o por semana, aunque abra la app varias veces, con un número al azar guardado en él; sin datos personales. Si alguien borra los datos del navegador, cuenta como persona nueva.</p>
     <button class="sec" id="salir">Olvidar la clave en este móvil</button>`;
   $("pideClave").style.display = "none"; $("datos").style.display = "";
   $("salir").onclick = () => { localStorage.removeItem(K); pedir(); };

@@ -215,7 +215,10 @@ export default {
       const ciudades = (await env.DB.prepare(
         "SELECT COALESCE(ciudad, '?') AS ciudad, COUNT(DISTINCT id) AS total FROM uso WHERE fecha >= ?1 GROUP BY ciudad ORDER BY total DESC").bind(menos(29)).all()).results;
       const siempre = await env.DB.prepare("SELECT COUNT(DISTINCT id) AS total, COUNT(DISTINCT CASE WHEN instalada = 1 THEN id END) AS instalada, MIN(fecha) AS desde FROM uso").first();
-      return json({ ok: true, hoy, dia: await q(hoy), semana: await q(menos(6)), mes: await q(menos(29)), siempre, dias, ciudades });
+      // Personas distintas por semana (de lunes a domingo), últimas 12 semanas
+      const semanas = (await env.DB.prepare(
+        "SELECT date(fecha, '-' || ((CAST(strftime('%w', fecha) AS INT) + 6) % 7) || ' days') AS lunes, COUNT(DISTINCT id) AS total FROM uso WHERE fecha >= ?1 GROUP BY lunes ORDER BY lunes").bind(menos(83)).all()).results;
+      return json({ ok: true, hoy, dia: await q(hoy), semana: await q(menos(6)), mes: await q(menos(29)), siempre, dias, ciudades, semanas });
     }
     return json({ ok: false }, 405);
   },
