@@ -50,6 +50,7 @@
     <button id="entrar">Entrar</button>
     <div class="err" id="err"></div>
   </div>
+  <p class="nota" id="cargando" style="display:none;text-align:center;margin-top:40px">Cargando…</p>
   <div id="datos" style="display:none"></div>
 </main>
 <script>
@@ -60,13 +61,13 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CIUDAD = { pamplona:"Pamplona", madrid:"Madrid", sansebastian:"San Sebastián", "?":"Sin ciudad" };
 
-function pedir(msg){ $("datos").style.display = "none"; $("pideClave").style.display = ""; $("err").textContent = msg || ""; $("clave").focus(); }
+function pedir(msg){ $("cargando").style.display = "none"; $("datos").style.display = "none"; $("pideClave").style.display = ""; $("err").textContent = msg || ""; $("clave").focus(); }
 
 async function cargar(){
   const clave = localStorage.getItem(K);
   if (!USO_URL){ pedir("Falta la dirección del contador (USO_URL)."); return; }
   if (!clave){ pedir(); return; }
-  pedir("Cargando…");
+  $("pideClave").style.display = "none"; $("cargando").style.display = "";   // con la clave guardada no se enseña el cuadro de la clave
   let r, d, txt = "";
   try{
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
@@ -112,7 +113,7 @@ function pintar(d){
     <div class="card"><h2>Por semana (de lunes a domingo)</h2>${sem ? barras(sem) : `<p class="nota">Falta publicar el contador nuevo para ver las semanas.</p>`}</div>
     <p class="nota">Cada móvil cuenta una sola vez por día o por semana, aunque abra la app varias veces, con un número al azar guardado en él; sin datos personales. Si alguien borra los datos del navegador, cuenta como persona nueva.</p>
     <button class="sec" id="salir">Olvidar la clave en este móvil</button>`;
-  $("pideClave").style.display = "none"; $("datos").style.display = "";
+  $("pideClave").style.display = "none"; $("cargando").style.display = "none"; $("datos").style.display = "";
   $("salir").onclick = () => { localStorage.removeItem(K); pedir(); };
 }
 $("entrar").onclick = () => { const v = $("clave").value.trim(); if (v){ localStorage.setItem(K, v); cargar(); } };
