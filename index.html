@@ -1745,9 +1745,10 @@ const FESTIVOS_MISAS = {
   },
 };
 // Días que solo la Clínica (CUN) trata como festivo (su horario de sábados, domingos y festivos) sin serlo
-// en el resto: los demás oratorios siguen su horario normal. Añadir aquí cuando la CUN lo avise.
+// en el resto: los demás oratorios siguen su horario normal. Claves "MM-DD" (todos los años) o "AAAA-MM-DD".
+// La web de la CUN no lo dice; lo avisó Al (30 dic 2026): el 24 y el 31 de diciembre, misas a las 8, 12 y 20.
 const FESTIVOS_CUN = {
-  pamplona: { "2026-12-31":"Nochevieja" },   // aviso de Al, 30 dic 2026: misas de la CUN a las 8, 12 y 20
+  pamplona: { "12-24":"Nochebuena", "12-31":"Nochevieja" },
 };
 const PRECEPTO = { "01-01":"Santa María, Madre de Dios", "01-06":"Epifanía", "03-19":"San José", "07-25":"Santiago Apóstol",
   "08-15":"Asunción de la Virgen", "11-01":"Todos los Santos", "12-08":"Inmaculada Concepción", "12-25":"Navidad" };
@@ -1873,7 +1874,7 @@ function renderMisas(){
   const fiesta = realDow !== 0 ? fiestaHoy(day, state.city) : null;   // en domingo ya va el horario de domingo
   const dow = fiesta ? 0 : realDow;                                     // fiesta: horario de los domingos
   const ymdDia = day.getFullYear() + "-" + String(day.getMonth()+1).padStart(2,"0") + "-" + String(day.getDate()).padStart(2,"0");
-  const fiestaCun = !fiesta && realDow !== 0 ? (FESTIVOS_CUN[state.city] || {})[ymdDia] || null : null;
+  const fiestaCun = !fiesta && realDow !== 0 ? (FESTIVOS_CUN[state.city] || {})[ymdDia] || (FESTIVOS_CUN[state.city] || {})[ymdDia.slice(5)] || null : null;
   const dowDe = m => fiestaCun && esCUN(m) ? 0 : dow;                     // ese día la CUN va con su horario de festivos
   const regla = cierreUN(day);
   const cierre = regla && regla.cierra !== false ? regla : null;        // Universidad cerrada: solo la CUN
