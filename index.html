@@ -1744,6 +1744,11 @@ const FESTIVOS_MISAS = {
     "2027-10-12":"Fiesta Nacional", "2027-11-01":"Todos los Santos", "2027-12-06":"Día de la Constitución", "2027-12-08":"Inmaculada Concepción", "2027-12-25":"Navidad",
   },
 };
+// Días que solo la Clínica (CUN) trata como festivo (su horario de sábados, domingos y festivos) sin serlo
+// en el resto: los demás oratorios siguen su horario normal. Añadir aquí cuando la CUN lo avise.
+const FESTIVOS_CUN = {
+  pamplona: { "2026-12-31":"Nochevieja" },   // aviso de Al, 30 dic 2026: misas de la CUN a las 8, 12 y 20
+};
 const PRECEPTO = { "01-01":"Santa María, Madre de Dios", "01-06":"Epifanía", "03-19":"San José", "07-25":"Santiago Apóstol",
   "08-15":"Asunción de la Virgen", "11-01":"Todos los Santos", "12-08":"Inmaculada Concepción", "12-25":"Navidad" };
 function fiestaHoy(d, city){
@@ -1867,6 +1872,9 @@ function renderMisas(){
   const realDow = day.getDay();
   const fiesta = realDow !== 0 ? fiestaHoy(day, state.city) : null;   // en domingo ya va el horario de domingo
   const dow = fiesta ? 0 : realDow;                                     // fiesta: horario de los domingos
+  const ymdDia = day.getFullYear() + "-" + String(day.getMonth()+1).padStart(2,"0") + "-" + String(day.getDate()).padStart(2,"0");
+  const fiestaCun = !fiesta && realDow !== 0 ? (FESTIVOS_CUN[state.city] || {})[ymdDia] || null : null;
+  const dowDe = m => fiestaCun && esCUN(m) ? 0 : dow;                     // ese día la CUN va con su horario de festivos
   const regla = cierreUN(day);
   const cierre = regla && regla.cierra !== false ? regla : null;        // Universidad cerrada: solo la CUN
   // soloCampus: misas suspendidas en el campus salvo las de la lista («H:MM Lugar»); [] = ninguna. Las de la CUN no se tocan.
@@ -1915,9 +1923,10 @@ function renderMisas(){
         : `Puede que la Universidad esté cerrada (${esc(regla.motivo)}) o que el horario de misas sea diferente.`}</div>` : "")
     + (fiesta && (!cierre || CUN_URL[state.city]) ? `<div class="misawarn">${off === 0 ? "Hoy es" : "Ese día es"} fiesta (${esc(fiesta)}): ${cierre
         ? "en la CUN, su horario de domingos y festivos."
-        : "se muestra el horario de los domingos. En la CUN es su horario de festivos; en los demás <b>no es seguro</b>, porque la Capellanía no publica horario para festivos."}</div>` : "") + `</div>`;
+        : "se muestra el horario de los domingos. En la CUN es su horario de festivos; en los demás <b>no es seguro</b>, porque la Capellanía no publica horario para festivos."}</div>` : "")
+    + (fiestaCun ? `<div class="misawarn">${off === 0 ? "Hoy" : "Ese día"} (${esc(fiestaCun)}) la Clínica (CUN) tiene su horario de festivos.</div>` : "") + `</div>`;
   const ALL = misasAll();
-  let list = ALL.filter(m => m.city === state.city && m.days.includes(dow) && vale(m));
+  let list = ALL.filter(m => m.city === state.city && m.days.includes(dowDe(m)) && vale(m));
   if (usesFavs() && state.spaceMode === "fav" && !state.favTodosPend) list = list.filter(m => state.favBuildings.includes(m.building));
   list.sort((a,b)=> toMin(a.t) - toMin(b.t) || a.label.localeCompare(b.label, "es"));
   const hh = misasSrc.t ? new Date(misasSrc.t) : null;
@@ -1929,7 +1938,7 @@ function renderMisas(){
     cs.from === "copia" ? "copiado a mano el 25/11/2026 (no se ha podido leer su web)" : "leído de su web" + (cs.t ? ` el ${new Date(cs.t).getDate()}/${new Date(cs.t).getMonth()+1} a las ${hhmm(cs.t)}` : "")}.` : "";
   const foot = `<div class="misafoot">Horario general de la <a href="${MISAS_URL}" target="_blank" rel="noopener">Capellanía</a>, ${origen}.${cun} En festivos se usa el horario de los domingos; las vacaciones no se tienen en cuenta.</div>`;
   if (!list.length){
-    const anyToday = ALL.some(m => m.city === state.city && m.days.includes(dow) && vale(m));
+    const anyToday = ALL.some(m => m.city === state.city && m.days.includes(dowDe(m)) && vale(m));
     const cuandoTxt = off === 0 ? "Hoy" : "Ese día";
     el.innerHTML = head + `<div class="empty">${!anyToday ? cuandoTxt + " no hay misas en " + CITIES[state.city] + "."
       : cuandoTxt + " no hay misas en tus edificios favoritos.<br><br>Toca <b>Todas</b> o elige edificios en <b><svg class='svgi' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='display:inline-block;vertical-align:-2px'><path d='M4 7h10M18 7h2M4 17h4M12 17h8'/><circle cx='16' cy='7' r='2'/><circle cx='10' cy='17' r='2'/></svg> Ajustes → Edificios</b>."}</div>` + foot;
